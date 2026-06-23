@@ -1,22 +1,22 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Minecraft Bot Dashboard API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: bot
+    description: Minecraft bot operations
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +24,103 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /bot/status:
+    get:
+      operationId: getBotStatus
+      tags: [bot]
+      summary: Get current bot status
+      responses:
+        "200":
+          description: Bot status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotStatus"
+
+  /bot/connect:
+    post:
+      operationId: connectBot
+      tags: [bot]
+      summary: Connect the bot to a Minecraft server
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BotConnectInput"
+      responses:
+        "200":
+          description: Connection initiated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotStatus"
+        "400":
+          description: Already connected or invalid input
+
+  /bot/disconnect:
+    post:
+      operationId: disconnectBot
+      tags: [bot]
+      summary: Disconnect the bot
+      responses:
+        "200":
+          description: Disconnected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotStatus"
+
+  /bot/chat:
+    post:
+      operationId: sendChat
+      tags: [bot]
+      summary: Send a chat message in-game
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatInput"
+      responses:
+        "200":
+          description: Message sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatResult"
+        "400":
+          description: Bot not connected
+
+  /bot/logs:
+    get:
+      operationId: getBotLogs
+      tags: [bot]
+      summary: Get recent chat and event logs
+      responses:
+        "200":
+          description: Recent logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LogEntry"
+
+  /bot/config:
+    get:
+      operationId: getBotConfig
+      tags: [bot]
+      summary: Get saved bot configuration
+      responses:
+        "200":
+          description: Bot configuration
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotConfig"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +131,112 @@ components:
       required:
         - status
 
+    BotStatus:
+      type: object
+      properties:
+        connected:
+          type: boolean
+        host:
+          type: ["string", "null"]
+        port:
+          type: ["integer", "null"]
+        username:
+          type: ["string", "null"]
+        health:
+          type: ["number", "null"]
+        food:
+          type: ["number", "null"]
+        position:
+          $ref: "#/components/schemas/Position"
+        ping:
+          type: ["integer", "null"]
+        uptime:
+          type: ["integer", "null"]
+        reconnectCount:
+          type: integer
+        gameMode:
+          type: ["string", "null"]
+        version:
+          type: ["string", "null"]
+      required:
+        - connected
+        - reconnectCount
+
+    Position:
+      type: object
+      properties:
+        x:
+          type: ["number", "null"]
+        y:
+          type: ["number", "null"]
+        z:
+          type: ["number", "null"]
+
+    BotConnectInput:
+      type: object
+      properties:
+        host:
+          type: string
+        port:
+          type: integer
+        username:
+          type: string
+        version:
+          type: string
+      required:
+        - host
+        - username
+
+    ChatInput:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+        - message
+
+    ChatResult:
+      type: object
+      properties:
+        sent:
+          type: boolean
+        message:
+          type: string
+      required:
+        - sent
+        - message
+
+    LogEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        timestamp:
+          type: string
+        type:
+          type: string
+        message:
+          type: string
+        username:
+          type: ["string", "null"]
+      required:
+        - id
+        - timestamp
+        - type
+        - message
+
+    BotConfig:
+      type: object
+      properties:
+        host:
+          type: ["string", "null"]
+        port:
+          type: ["integer", "null"]
+        username:
+          type: ["string", "null"]
+        version:
+          type: ["string", "null"]
+        autoReconnect:
+          type: boolean
+      required:
+        - autoReconnect

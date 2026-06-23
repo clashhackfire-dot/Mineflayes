@@ -29,6 +29,16 @@ async function buildAll() {
     // - use path traversal to read files (e.g. @google-cloud/secret-manager loads sibling .proto files)
     external: [
       "*.node",
+      "mineflayer",
+      "prismarine-chunk",
+      "prismarine-world",
+      "prismarine-entity",
+      "prismarine-physics",
+      "prismarine-item",
+      "prismarine-windows",
+      "prismarine-recipe",
+      "node-minecraft-protocol",
+      "minecraft-protocol",
       "sharp",
       "better-sqlite3",
       "sqlite3",
